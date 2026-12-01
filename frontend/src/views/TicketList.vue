@@ -52,10 +52,17 @@
           <el-table-column prop="serial_number" label="序列号" width="180" sortable />
           <el-table-column prop="model_display" label="型号" width="100" />
           <el-table-column prop="source" label="来源地" width="150" />
-          <el-table-column prop="status_display" label="状态" width="100">
+          <el-table-column prop="status_display" label="工单状态" width="100">
             <template #default="{ row }">
               <el-tag :type="getStatusType(row.status)" effect="dark">
                 {{ row.status_display }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="item_status_display" label="物品状态" width="110">
+            <template #default="{ row }">
+              <el-tag :type="getItemStatusType(row.item_status)" effect="plain">
+                {{ row.item_status_display }}
               </el-tag>
             </template>
           </el-table-column>
@@ -223,6 +230,15 @@ function getStatusType(status) {
     pending: 'info',
     in_progress: 'warning',
     completed: 'success'
+  }
+  return types[status] || 'info'
+}
+
+function getItemStatusType(status) {
+  const types = {
+    repairing: 'warning',
+    repaired: 'success',
+    scrapped: 'danger'
   }
   return types[status] || 'info'
 }

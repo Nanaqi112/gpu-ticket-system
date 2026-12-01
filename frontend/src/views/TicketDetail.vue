@@ -16,8 +16,11 @@
           <div class="card-header">
             <span>基本信息</span>
             <div>
-              <el-tag :type="getStatusType(ticket.status)" size="large" effect="dark" style="margin-right: 12px;">
+              <el-tag :type="getStatusType(ticket.status)" size="large" effect="dark" style="margin-right: 8px;">
                 {{ ticket.status_display }}
+              </el-tag>
+              <el-tag :type="getItemStatusType(ticket.item_status)" size="large" effect="plain" style="margin-right: 12px;">
+                {{ ticket.item_status_display }}
               </el-tag>
               <el-button v-if="userStore.isAdmin" type="primary" @click="showEditDialog">
                 <el-icon><Edit /></el-icon>
@@ -36,6 +39,9 @@
           </el-descriptions-item>
           <el-descriptions-item label="来源地">
             {{ ticket.source }}
+          </el-descriptions-item>
+          <el-descriptions-item label="物品状态">
+            {{ ticket.item_status_display }}
           </el-descriptions-item>
           <el-descriptions-item label="已过天数">
             <el-tag :type="ticket.days_elapsed >= 21 ? 'danger' : 'warning'">
@@ -59,10 +65,21 @@
         <template #header>
           <span>更新状态</span>
         </template>
-        <el-radio-group v-model="currentStatus" @change="handleStatusChange">
-          <el-radio-button value="in_progress">进行中</el-radio-button>
-          <el-radio-button value="completed">已完成</el-radio-button>
-        </el-radio-group>
+        <div class="status-row">
+          <span class="status-label">工单状态</span>
+          <el-radio-group v-model="currentStatus" @change="handleStatusChange">
+            <el-radio-button value="in_progress">进行中</el-radio-button>
+            <el-radio-button value="completed">已完成</el-radio-button>
+          </el-radio-group>
+        </div>
+        <div class="status-row">
+          <span class="status-label">物品状态</span>
+          <el-radio-group v-model="currentItemStatus" @change="handleItemStatusChange">
+            <el-radio-button value="repairing">维修中</el-radio-button>
+            <el-radio-button value="repaired">维修完成</el-radio-button>
+            <el-radio-button value="scrapped">报废</el-radio-button>
+          </el-radio-group>
+        </div>
       </el-card>
 
       <!-- 图片附件 -->
@@ -164,10 +181,17 @@
           <el-form-item label="来源地">
             <el-input v-model="editForm.source" />
           </el-form-item>
-          <el-form-item label="状态">
+          <el-form-item label="工单状态">
             <el-select v-model="editForm.status" style="width: 100%">
               <el-option label="进行中" value="in_progress" />
               <el-option label="已完成" value="completed" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="物品状态">
+            <el-select v-model="editForm.item_status" style="width: 100%">
+              <el-option label="维修中" value="repairing" />
+              <el-option label="维修完成" value="repaired" />
+              <el-option label="报废" value="scrapped" />
             </el-select>
           </el-form-item>
           <el-form-item label="更新时间">
@@ -207,6 +231,7 @@ const userStore = useUserStore()
 const { currentTicket: ticket, loading } = storeToRefs(store)
 
 const currentStatus = ref('')
+const currentItemStatus = ref('')
 const editDialogVisible = ref(false)
 const isMobile = ref(window.innerWidth <= 768)
 const editForm = ref({
@@ -215,6 +240,7 @@ const editForm = ref({
   source: '',
   fault_description: '',
   status: '',
+  item_status: '',
   updated_at: ''
 })
 
@@ -226,6 +252,7 @@ onMounted(async () => {
   await store.fetchTicketDetail(route.params.id)
   if (ticket.value) {
     currentStatus.value = ticket.value.status
+    currentItemStatus.value = ticket.value.item_status
   }
 })
 
@@ -236,6 +263,7 @@ function showEditDialog() {
     source: ticket.value.source,
     fault_description: ticket.value.fault_description,
     status: ticket.value.status,
+    item_status: ticket.value.item_status,
     updated_at: ticket.value.updated_at?.split('T')[0] || ''
   }
   editDialogVisible.value = true
@@ -248,6 +276,7 @@ async function handleEditSubmit() {
     editDialogVisible.value = false
     await store.fetchTicketDetail(route.params.id)
     currentStatus.value = ticket.value.status
+    currentItemStatus.value = ticket.value.item_status
   } catch {
     ElMessage.error('更新失败')
   }
@@ -269,6 +298,17 @@ async function handleStatusChange(status) {
   } catch {
     ElMessage.error('状态更新失败')
     currentStatus.value = ticket.value.status
+  }
+}
+
+async function handleItemStatusChange(itemStatus) {
+  try {
+    await store.updateTicket(route.params.id, { item_status: itemStatus })
+    ElMessage.success('物品状态更新成功')
+    await store.fetchTicketDetail(route.params.id)
+  } catch {
+    ElMessage.error('物品状态更新失败')
+    currentItemStatus.value = ticket.value.item_status
   }
 }
 
@@ -302,6 +342,15 @@ function getStatusType(status) {
     pending: 'info',
     in_progress: 'warning',
     completed: 'success'
+  }
+  return types[status] || 'info'
+}
+
+function getItemStatusType(status) {
+  const types = {
+    repairing: 'warning',
+    repaired: 'success',
+    scrapped: 'danger'
   }
   return types[status] || 'info'
 }
@@ -365,6 +414,24 @@ function formatFileSize(bytes) {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.status-row:last-child {
+  margin-bottom: 0;
+}
+
+.status-label {
+  color: #606266;
+  font-size: 14px;
+  min-width: 70px;
 }
 
 .fault-desc {

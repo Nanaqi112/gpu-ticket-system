@@ -8,6 +8,12 @@ class Ticket(models.Model):
         ('completed', '已完成'),
     ]
 
+    ITEM_STATUS_CHOICES = [
+        ('repairing', '维修中'),
+        ('repaired', '维修完成'),
+        ('scrapped', '报废'),
+    ]
+
     MODEL_CHOICES = [
         ('H100', 'H100'),
         ('H200', 'H200'),
@@ -25,7 +31,8 @@ class Ticket(models.Model):
     serial_number = models.CharField(max_length=100, unique=True, db_index=True, verbose_name='序列号')
     source = models.CharField(max_length=200, verbose_name='来源地')
     fault_description = models.TextField(verbose_name='故障描述')
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='in_progress', db_index=True, verbose_name='状态')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='in_progress', db_index=True, verbose_name='工单状态')
+    item_status = models.CharField(max_length=20, choices=ITEM_STATUS_CHOICES, default='repairing', db_index=True, verbose_name='物品状态')
     created_at = models.DateField(db_index=True, verbose_name='创建时间')
     updated_at = models.DateField(verbose_name='更新时间')
 

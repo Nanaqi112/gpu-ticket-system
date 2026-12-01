@@ -171,7 +171,8 @@ gpu-ticket-system/
 | serial_number | CharField | 序列号（唯一） |
 | source | CharField | 来源地 |
 | fault_description | TextField | 故障描述 |
-| status | CharField | 状态 (in_progress/completed) |
+| status | CharField | 工单状态 (in_progress/completed) |
+| item_status | CharField | 物品状态 (repairing/repaired/scrapped) |
 | created_at | DateTimeField | 创建时间 |
 | updated_at | DateTimeField | 更新时间 |
 

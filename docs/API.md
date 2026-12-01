@@ -191,8 +191,10 @@ Invoke-RestMethod -Uri 'http://localhost/api/tickets/?status=in_progress' -WebSe
 | `model_display` | string | 型号显示名，如 `H100底板` |
 | `serial_number` | string | 序列号，全局唯一，≤100 字符 |
 | `source` | string | 来源地，≤200 字符 |
-| `status` | string | `in_progress` / `completed` |
+| `status` | string | 工单状态：`in_progress` / `completed` |
 | `status_display` | string | `进行中` / `已完成` |
+| `item_status` | string | 物品状态：`repairing` / `repaired` / `scrapped` |
+| `item_status_display` | string | `维修中` / `维修完成` / `报废` |
 | `created_at` | date | 创建日期 |
 | `updated_at` | date | 更新日期 |
 | `days_elapsed` | int | 今天与 `updated_at` 相差天数（`updated_at` 在未来时为负） |
@@ -241,7 +243,17 @@ Invoke-RestMethod -Uri 'http://localhost/api/tickets/?status=in_progress' -WebSe
 | `A100` / `A800` / `L40S` | A100 / A800 / L40S |
 | `OTHER` | 其他 |
 
-**状态 `status`**：`in_progress`（进行中）、`completed`（已完成）。新建工单固定为 `in_progress`，需通过 PATCH 修改。
+**工单状态 `status`**：`in_progress`（进行中）、`completed`（已完成）。新建工单固定为 `in_progress`，需通过 PATCH 修改。
+
+**物品状态 `item_status`**
+
+| 代码 | 显示名 |
+|---|---|
+| `repairing` | 维修中 |
+| `repaired` | 维修完成 |
+| `scrapped` | 报废 |
+
+新建工单默认 `repairing`。
 
 ---
 
@@ -273,6 +285,8 @@ curl -b ck.txt "http://localhost/api/tickets/?status=in_progress&page=1"
       "source": "示例来源地",
       "status": "in_progress",
       "status_display": "进行中",
+      "item_status": "repairing",
+      "item_status_display": "维修中",
       "created_at": "2026-11-09",
       "updated_at": "2026-11-09",
       "days_elapsed": 17,
@@ -297,6 +311,7 @@ curl -b ck.txt "http://localhost/api/tickets/?status=in_progress&page=1"
 | `serial_number` | string | 是 | 序列号，不可重复 |
 | `source` | string | 是 | 来源地 |
 | `fault_description` | string | 是 | 故障描述 |
+| `item_status` | string | 否 | 物品状态，默认 `repairing` |
 | `created_at` | date | 是 | 创建日期 `YYYY-MM-DD` |
 | `updated_at` | date | 是 | 更新日期 `YYYY-MM-DD` |
 | `attachments` | file | 否 | 可重复多个，单文件 ≤10MB |
@@ -307,6 +322,7 @@ curl -b ck.txt \
   -F 'serial_number=SN202601001' \
   -F 'source=示例来源地' \
   -F 'fault_description=示例故障描述' \
+  -F 'item_status=repairing' \
   -F 'created_at=2026-11-26' \
   -F 'updated_at=2026-11-26' \
   -F 'attachments=@/path/to/file.txt' \
@@ -321,6 +337,7 @@ curl -b ck.txt \
   "serial_number": "SN202601001",
   "source": "示例来源地",
   "fault_description": "示例故障描述",
+  "item_status": "repairing",
   "created_at": "2026-11-26",
   "updated_at": "2026-11-26"
 }
@@ -356,6 +373,8 @@ curl -b ck.txt "http://localhost/api/tickets/15/"
   "fault_description": "示例故障描述\n第二行内容",
   "status": "in_progress",
   "status_display": "进行中",
+  "item_status": "repairing",
+  "item_status_display": "维修中",
   "created_at": "2026-11-09",
   "updated_at": "2026-11-09",
   "days_elapsed": 17,
@@ -388,14 +407,15 @@ curl -b ck.txt "http://localhost/api/tickets/15/"
 | 字段 | 说明 |
 |---|---|
 | `model_type` / `serial_number` / `source` / `fault_description` | 按需修改 |
-| `status` | `in_progress` / `completed` |
+| `status` | 工单状态：`in_progress` / `completed` |
+| `item_status` | 物品状态：`repairing` / `repaired` / `scrapped` |
 | `updated_at` | 更新日期 |
 | `attachments` | 追加附件（不会删除已有附件） |
 
 ```bash
 curl -b ck.txt -X PATCH \
   -H "Content-Type: application/json" \
-  -d '{"status":"completed","updated_at":"2026-11-26"}' \
+  -d '{"status":"completed","item_status":"repaired","updated_at":"2026-11-26"}' \
   http://localhost/api/tickets/15/
 ```
 
@@ -408,6 +428,7 @@ curl -b ck.txt -X PATCH \
   "source": "示例来源地",
   "fault_description": "示例故障描述",
   "status": "completed",
+  "item_status": "repaired",
   "updated_at": "2026-11-26"
 }
 ```
@@ -467,7 +488,7 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 Content-Disposition: attachment; filename="tickets_20261126_170341.xlsx"
 ```
 
-- 列：序列号、型号、来源地、故障描述、状态、创建时间、更新时间、已过天数、附件数
+- 列：序列号、型号、来源地、故障描述、工单状态、物品状态、创建时间、更新时间、已过天数、附件数
 - **始终导出全部工单**，`status` / `search` 参数无效
 - 同步生成，数据量很大时可能超过前端 axios 的 30s 超时
 

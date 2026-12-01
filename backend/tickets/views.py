@@ -128,7 +128,7 @@ class TicketViewSet(viewsets.ModelViewSet):
         sheet = workbook.active
         sheet.title = '工单数据'
 
-        headers = ['序列号', '型号', '来源地', '故障描述', '状态', '创建时间', '更新时间', '已过天数', '附件数']
+        headers = ['序列号', '型号', '来源地', '故障描述', '工单状态', '物品状态', '创建时间', '更新时间', '已过天数', '附件数']
         sheet.append(headers)
 
         header_fill = PatternFill('solid', fgColor='4472C4')
@@ -145,6 +145,7 @@ class TicketViewSet(viewsets.ModelViewSet):
                 ticket.source,
                 ticket.fault_description,
                 ticket.get_status_display(),
+                ticket.get_item_status_display(),
                 ticket.created_at.strftime('%Y-%m-%d'),
                 ticket.updated_at.strftime('%Y-%m-%d'),
                 ticket.days_elapsed,
@@ -154,7 +155,7 @@ class TicketViewSet(viewsets.ModelViewSet):
         for row in sheet.iter_rows(min_row=2):
             row[3].alignment = Alignment(wrap_text=True, vertical='top')
 
-        column_widths = [22, 12, 20, 50, 12, 14, 14, 10, 10]
+        column_widths = [22, 12, 20, 50, 12, 12, 14, 14, 10, 10]
         for index, width in enumerate(column_widths, start=1):
             sheet.column_dimensions[get_column_letter(index)].width = width
         sheet.freeze_panes = 'A2'

@@ -67,6 +67,18 @@
           </el-col>
         </el-row>
 
+        <el-row :gutter="16">
+          <el-col :xs="24" :sm="12">
+            <el-form-item label="物品状态" prop="item_status">
+              <el-select v-model="form.item_status" style="width: 100%">
+                <el-option label="维修中" value="repairing" />
+                <el-option label="维修完成" value="repaired" />
+                <el-option label="报废" value="scrapped" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
         <el-form-item label="来源地" prop="source">
           <el-input v-model="form.source" placeholder="请输入来源地（机房、项目或客户名称）" />
         </el-form-item>
@@ -129,6 +141,7 @@ const form = reactive({
   serial_number: '',
   source: '',
   fault_description: '',
+  item_status: 'repairing',
   created_at: '',
   updated_at: ''
 })

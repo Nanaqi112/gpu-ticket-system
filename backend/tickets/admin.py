@@ -10,8 +10,8 @@ class AttachmentInline(admin.TabularInline):
 
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):
-    list_display = ['serial_number', 'model_type', 'source', 'status', 'created_at', 'days_elapsed']
-    list_filter = ['status', 'model_type', 'created_at']
+    list_display = ['serial_number', 'model_type', 'source', 'status', 'item_status', 'created_at', 'days_elapsed']
+    list_filter = ['status', 'item_status', 'model_type', 'created_at']
     search_fields = ['serial_number', 'source', 'fault_description']
     readonly_fields = ['created_at', 'updated_at']
     inlines = [AttachmentInline]

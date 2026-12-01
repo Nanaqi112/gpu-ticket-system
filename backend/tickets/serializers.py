@@ -14,6 +14,7 @@ class AttachmentSerializer(serializers.ModelSerializer):
 class TicketListSerializer(serializers.ModelSerializer):
     days_elapsed = serializers.ReadOnlyField()
     status_display = serializers.CharField(source='get_status_display', read_only=True)
+    item_status_display = serializers.CharField(source='get_item_status_display', read_only=True)
     model_display = serializers.CharField(source='get_model_type_display', read_only=True)
     attachment_count = serializers.IntegerField(source='attachments.count', read_only=True)
 
@@ -21,8 +22,8 @@ class TicketListSerializer(serializers.ModelSerializer):
         model = Ticket
         fields = [
             'id', 'model_type', 'model_display', 'serial_number', 'source',
-            'status', 'status_display', 'created_at', 'updated_at',
-            'days_elapsed', 'attachment_count'
+            'status', 'status_display', 'item_status', 'item_status_display',
+            'created_at', 'updated_at', 'days_elapsed', 'attachment_count'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'days_elapsed']
 
@@ -30,6 +31,7 @@ class TicketListSerializer(serializers.ModelSerializer):
 class TicketDetailSerializer(serializers.ModelSerializer):
     days_elapsed = serializers.ReadOnlyField()
     status_display = serializers.CharField(source='get_status_display', read_only=True)
+    item_status_display = serializers.CharField(source='get_item_status_display', read_only=True)
     model_display = serializers.CharField(source='get_model_type_display', read_only=True)
     attachments = AttachmentSerializer(many=True, read_only=True)
 
@@ -37,8 +39,9 @@ class TicketDetailSerializer(serializers.ModelSerializer):
         model = Ticket
         fields = [
             'id', 'model_type', 'model_display', 'serial_number', 'source',
-            'fault_description', 'status', 'status_display', 'created_at',
-            'updated_at', 'days_elapsed', 'attachments'
+            'fault_description', 'status', 'status_display', 'item_status',
+            'item_status_display', 'created_at', 'updated_at', 'days_elapsed',
+            'attachments'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'days_elapsed']
 
@@ -53,7 +56,8 @@ class TicketCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ticket
         fields = [
-            'model_type', 'serial_number', 'source', 'fault_description', 'created_at', 'updated_at', 'attachments'
+            'model_type', 'serial_number', 'source', 'fault_description',
+            'item_status', 'created_at', 'updated_at', 'attachments'
         ]
 
     def validate_serial_number(self, value):
@@ -101,7 +105,7 @@ class TicketUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Ticket
-        fields = ['model_type', 'serial_number', 'source', 'fault_description', 'status', 'updated_at', 'attachments']
+        fields = ['model_type', 'serial_number', 'source', 'fault_description', 'status', 'item_status', 'updated_at', 'attachments']
 
     def update(self, instance, validated_data):
         attachments_data = validated_data.pop('attachments', [])
