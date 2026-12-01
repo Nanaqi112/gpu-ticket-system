@@ -172,7 +172,7 @@ gpu-ticket-system/
 | source | CharField | 来源地 |
 | fault_description | TextField | 故障描述 |
 | status | CharField | 工单状态 (in_progress/completed) |
-| item_status | CharField | 物品状态 (repairing/repaired/scrapped) |
+| item_status | CharField | 物品状态 (awaiting_repair/repairing/repaired/scrapped) |
 | created_at | DateTimeField | 创建时间 |
 | updated_at | DateTimeField | 更新时间 |
 

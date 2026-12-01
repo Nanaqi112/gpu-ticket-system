@@ -75,6 +75,7 @@
         <div class="status-row">
           <span class="status-label">物品状态</span>
           <el-radio-group v-model="currentItemStatus" @change="handleItemStatusChange">
+            <el-radio-button value="awaiting_repair">等待维修</el-radio-button>
             <el-radio-button value="repairing">维修中</el-radio-button>
             <el-radio-button value="repaired">维修完成</el-radio-button>
             <el-radio-button value="scrapped">报废</el-radio-button>
@@ -189,6 +190,7 @@
           </el-form-item>
           <el-form-item label="物品状态">
             <el-select v-model="editForm.item_status" style="width: 100%">
+              <el-option label="等待维修" value="awaiting_repair" />
               <el-option label="维修中" value="repairing" />
               <el-option label="维修完成" value="repaired" />
               <el-option label="报废" value="scrapped" />
@@ -348,6 +350,7 @@ function getStatusType(status) {
 
 function getItemStatusType(status) {
   const types = {
+    awaiting_repair: 'info',
     repairing: 'warning',
     repaired: 'success',
     scrapped: 'danger'

@@ -71,6 +71,7 @@
           <el-col :xs="24" :sm="12">
             <el-form-item label="物品状态" prop="item_status">
               <el-select v-model="form.item_status" style="width: 100%">
+                <el-option label="等待维修" value="awaiting_repair" />
                 <el-option label="维修中" value="repairing" />
                 <el-option label="维修完成" value="repaired" />
                 <el-option label="报废" value="scrapped" />

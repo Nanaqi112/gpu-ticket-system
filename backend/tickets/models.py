@@ -9,6 +9,7 @@ class Ticket(models.Model):
     ]
 
     ITEM_STATUS_CHOICES = [
+        ('awaiting_repair', '等待维修'),
         ('repairing', '维修中'),
         ('repaired', '维修完成'),
         ('scrapped', '报废'),

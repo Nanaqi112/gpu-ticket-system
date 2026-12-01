@@ -193,7 +193,7 @@ Invoke-RestMethod -Uri 'http://localhost/api/tickets/?status=in_progress' -WebSe
 | `source` | string | 来源地，≤200 字符 |
 | `status` | string | 工单状态：`in_progress` / `completed` |
 | `status_display` | string | `进行中` / `已完成` |
-| `item_status` | string | 物品状态：`repairing` / `repaired` / `scrapped` |
+| `item_status` | string | 物品状态：`awaiting_repair` / `repairing` / `repaired` / `scrapped` |
 | `item_status_display` | string | `维修中` / `维修完成` / `报废` |
 | `created_at` | date | 创建日期 |
 | `updated_at` | date | 更新日期 |
@@ -249,6 +249,7 @@ Invoke-RestMethod -Uri 'http://localhost/api/tickets/?status=in_progress' -WebSe
 
 | 代码 | 显示名 |
 |---|---|
+| `awaiting_repair` | 等待维修 |
 | `repairing` | 维修中 |
 | `repaired` | 维修完成 |
 | `scrapped` | 报废 |
@@ -408,7 +409,7 @@ curl -b ck.txt "http://localhost/api/tickets/15/"
 |---|---|
 | `model_type` / `serial_number` / `source` / `fault_description` | 按需修改 |
 | `status` | 工单状态：`in_progress` / `completed` |
-| `item_status` | 物品状态：`repairing` / `repaired` / `scrapped` |
+| `item_status` | 物品状态：`awaiting_repair` / `repairing` / `repaired` / `scrapped` |
 | `updated_at` | 更新日期 |
 | `attachments` | 追加附件（不会删除已有附件） |
 

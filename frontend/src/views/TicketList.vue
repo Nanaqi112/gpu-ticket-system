@@ -236,6 +236,7 @@ function getStatusType(status) {
 
 function getItemStatusType(status) {
   const types = {
+    awaiting_repair: 'info',
     repairing: 'warning',
     repaired: 'success',
     scrapped: 'danger'
